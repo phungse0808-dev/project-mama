@@ -218,6 +218,16 @@ def collect_once() -> int:
             if added or updated:
                 logger.info("นำค่าพยากรณ์จากไฟล์เข้าฐานข้อมูล %s แถว เติมค่าจริง %s แถว", added, updated)
 
+            # ค่าของ Linear Regression แยกไฟล์ ถ้าพังไม่ให้กระทบสูตรของระบบ
+            try:
+                from app.models import ForecastIssueLR
+                from scripts.import_forecast_issues import SRC_LR
+
+                load_issues(session, SRC_LR, ForecastIssueLR)
+            except Exception:
+                session.rollback()
+                logger.warning("นำค่าพยากรณ์ของ Linear Regression เข้าไม่สำเร็จ ข้ามรอบนี้", exc_info=True)
+
             issued, filled = run_daily(session)
         except Exception:
             logger.warning("ออกค่าพยากรณ์ประจำวันไม่สำเร็จ จะลองใหม่รอบถัดไป", exc_info=True)

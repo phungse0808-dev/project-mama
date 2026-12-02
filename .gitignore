@@ -37,3 +37,5 @@ __pycache__/
 .DS_Store
 Thumbs.db
 backend/data/calib_weather.json
+# แคชพยากรณ์อากาศย้อนหลังของสคริปต์ฝึก Linear Regression ดึงใหม่ได้เสมอ
+backend/data/train_weather.json

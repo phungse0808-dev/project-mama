@@ -1,0 +1,8 @@
+# ใช้เฉพาะตอนฝึกแบบจำลอง Linear Regression ด้วย scripts/train_forecast_lr.py
+# เซิร์ฟเวอร์และ GitHub Actions ไม่ต้องติดตั้ง เพราะระบบอ่านค่าสัมประสิทธิ์จาก app/forecast_lr.json
+#
+# ล็อกรุ่นไว้ เพราะบน Windows 11 ที่เปิด Smart App Control รุ่นใหม่กว่านี้บางรุ่นถูกบล็อกไฟล์ DLL
+-r requirements.txt
+numpy==2.5.5
+scipy==1.17.1
+scikit-learn==1.7.2

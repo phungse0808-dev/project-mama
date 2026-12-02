@@ -46,6 +46,8 @@ type DayCardProps = {
   /** ชื่อช่วงที่ใช้เทียบ change */
   changeFrom?: string;
   variant?: "actual" | "forecast" | "further";
+  /** ค่าที่ Linear Regression ทายช่วงเดียวกัน live คือคำนวณสด ยังไม่มีค่าที่ออกไว้ของรอบนี้ */
+  lr?: { pm25: number; level?: AqiLevel; live?: boolean } | null;
 };
 
 /** การ์ดสูงหนึ่งใบ บอกค่าฝุ่นเฉลี่ยหนึ่งช่วง */
@@ -60,6 +62,7 @@ function DayCard({
   changeFrom,
   variant = "actual",
   issued,
+  lr,
 }: DayCardProps) {
   // ค่าที่ออกไว้เป็นรอบมาก่อนเสมอ เพราะเป็นค่าที่ผู้ใช้เห็นทั้งวันและใช้วัดความแม่น
   // ค่าที่คำนวณสดใช้เฉพาะตอนที่ยังไม่ถึงรอบออกค่าของวันนี้
@@ -88,6 +91,13 @@ function DayCard({
           {change === 0
             ? `เท่ากับ${changeFrom ?? ""}`
             : `${change < 0 ? "ลดลง" : "เพิ่มขึ้น"} ${Math.abs(change).toFixed(1)} จาก${changeFrom ?? ""}`}
+        </p>
+      )}
+      {/* ค่าของแบบจำลองเสริม แสดงเล็กกว่าค่าหลัก เพราะค่าหลักยังเป็นสูตรของระบบ */}
+      {lr && (
+        <p className="fdemo-lr">
+          <span>Linear Regression ทาย{lr.live ? " (คำนวณสด)" : ""}</span>
+          <strong>{lr.pm25.toFixed(1)}</strong> {lr.level?.label_th ?? ""}
         </p>
       )}
       {/* ทั้งหน้าเป็นเดโม ทุกการ์ดจึงติดป้าย */}
@@ -148,6 +158,15 @@ export function ForecastDemo({ provinces, defaultProvince }: Props) {
 
   const ready =
     data?.available && data.latest && data.previous && data.tomorrow && data.steps ? data : null;
+
+  // ค่าของ Linear Regression ช่วงหนึ่ง ใช้ค่าที่ออกไว้รอบเดียวกับสูตรของระบบก่อน
+  // ถ้ารอบนี้ยังไม่มี เช่นวันแรกที่เพิ่มแบบจำลอง ใช้ค่าคำนวณสดและติดป้ายบอก
+  const lrFor = (target: "tomorrow" | "day_after") => {
+    const issued = issue?.lr?.targets?.[target];
+    if (issued) return { pm25: issued.pm25, level: issued.level };
+    const live = ready?.lr?.[target];
+    return live ? { pm25: live.pm25, level: live.level, live: true } : null;
+  };
 
   // ความแม่นจากการใช้งานจริง แยกตามช่วงที่ทาย
   const score = issue?.scoreboard?.available ? issue.scoreboard : null;
@@ -222,6 +241,7 @@ export function ForecastDemo({ provinces, defaultProvince }: Props) {
               change={ready.tomorrow.change}
               changeFrom=" 24 ชม. ล่าสุด"
               variant="forecast"
+              lr={lrFor("tomorrow")}
             />
             {ready.day_after && (
               <DayCard
@@ -234,6 +254,7 @@ export function ForecastDemo({ provinces, defaultProvince }: Props) {
                 change={ready.day_after.change}
                 changeFrom="พรุ่งนี้"
                 variant="further"
+                lr={lrFor("day_after")}
               />
             )}
           </div>

@@ -467,6 +467,33 @@ export type ForecastDemo = {
   day_after?: ForecastDemoAhead;
   steps?: ForecastDemoStep[];
   day_after_steps?: ForecastDemoStep[];
+  /** ค่าที่ Linear Regression ทาย ด้วยค่าตั้งต้นและอากาศชุดเดียวกับสูตรของระบบ null เมื่อไม่มีไฟล์แบบจำลอง */
+  lr?: {
+    model: LrModel | null;
+    tomorrow: { pm25: number; level: AqiLevel };
+    day_after: { pm25: number; level: AqiLevel } | null;
+  } | null;
+};
+
+/** ข้อมูลของแบบจำลอง Linear Regression ดูที่มาใน backend/app/forecast_lr.py */
+export type LrModel = {
+  name: string;
+  library: string;
+  equation: string;
+  trained_from: string;
+  trained_to: string;
+  cases: number;
+  provinces: number;
+  /** ฝึกกับช่วงต้น ทดสอบกับช่วงหลังที่แบบจำลองไม่เคยเห็น */
+  validation: {
+    train_from: string;
+    train_to: string;
+    test_from: string;
+    test_to: string;
+    train_cases: number;
+    test_cases: number;
+    rows: { key: string; name_th: string; mae: number; bias: number; level_hit_pct: number }[];
+  };
 };
 
 /** คำแนะนำสำหรับผู้มีโรคประจำตัว ดูถ้อยคำและที่มาใน backend/app/disease_advice.py */
@@ -669,6 +696,11 @@ export type ForecastIssue = {
     /** แยกตามช่วงที่ทาย พรุ่งนี้กับมะรืนนี้คลาดไม่เท่ากัน */
     targets?: { key: string; name_th: string; checked: number; mae: number }[];
   };
+  /** ค่าที่ Linear Regression ออกไว้รอบเดียวกัน กับความแม่นจากการใช้งานจริงของแบบจำลองนั้น */
+  lr?: {
+    targets: Record<string, { pm25: number; start: string; end: string; level: AqiLevel }> | null;
+    scoreboard: ForecastIssue["scoreboard"];
+  } | null;
 };
 
 export type WeatherNow = {

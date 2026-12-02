@@ -47,6 +47,7 @@ from datetime import datetime, timedelta
 import requests
 from sqlmodel import Session, col, func, select
 
+from app import forecast_lr
 from app.aqi import describe
 from app.config import CA_BUNDLE, REQUEST_TIMEOUT
 from app.forecast import OPEN_METEO_URL, SOURCE as OPEN_METEO_SOURCE
@@ -536,4 +537,24 @@ def forecast_demo(session: Session, province: str, coords: tuple[float, float] |
         "day_after": forecast_payload(next_end, after_end, day_after_weather, day_after_value, tomorrow_value),
         "steps": steps,
         "day_after_steps": day_after_steps,
+        "lr": _lr_block(previous_avg, latest_avg, tomorrow_weather, day_after_weather),
+    }
+
+
+def _lr_block(previous: float, latest: float, tomorrow_weather: dict, day_after_weather: dict) -> dict | None:
+    """ค่าพยากรณ์จาก Linear Regression ด้วยค่าตั้งต้นและอากาศชุดเดียวกับสูตรของระบบ
+
+    มะรืนนี้คิดต่อจากค่าพรุ่งนี้ที่ Linear Regression ทายเอง แบบเดียวกับที่สูตรของระบบทำ
+    คืน None ถ้าไม่มีไฟล์แบบจำลอง หน้าเว็บจะแสดงแค่สูตรของระบบ
+    """
+    tomorrow = forecast_lr.predict(previous, latest, tomorrow_weather)
+    if tomorrow is None:
+        return None
+    day_after = forecast_lr.predict(latest, tomorrow, day_after_weather)
+    return {
+        "model": forecast_lr.info(),
+        "tomorrow": {"pm25": tomorrow, "level": describe(None, tomorrow)},
+        "day_after": (
+            {"pm25": day_after, "level": describe(None, day_after)} if day_after is not None else None
+        ),
     }

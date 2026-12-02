@@ -5,6 +5,7 @@
 """
 
 import asyncio
+import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -24,7 +25,7 @@ from app.forecast_demo import forecast_demo
 from app.forecast_issue import latest_issue, scoreboard
 from app.health_advice import RISK_GROUPS
 from app.live import refresh_if_stale
-from app.models import Station
+from app.models import ForecastIssueLR, Station
 from app.services import (
     alerts,
     all_stations_latest,
@@ -45,6 +46,8 @@ from app.services import (
     weather_now,
     wind_now,
 )
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -406,7 +409,29 @@ def get_forecast_issue(province: str, session: Session = Depends(get_session)) -
     issue = latest_issue(session, province)
     if issue is None:
         return {"available": False, "reason": "ยังไม่มีค่าพยากรณ์ที่ออกไว้ของจังหวัดนี้"}
-    return {"available": True, **issue, "scoreboard": scoreboard(session)}
+    return {
+        "available": True,
+        **issue,
+        "scoreboard": scoreboard(session),
+        "lr": _lr_issue(session, province, issue["issued_on"]),
+    }
+
+
+def _lr_issue(session: Session, province: str, issued_on: str) -> dict | None:
+    """ค่าที่ Linear Regression ออกไว้รอบเดียวกับสูตรของระบบ พร้อมความแม่นจากการใช้งานจริง
+
+    ส่งค่าที่ทายเฉพาะเมื่อออกวันเดียวกับสูตรของระบบ การ์ดจึงเป็นภาพของรอบเดียวกันเสมอ
+    ถ้าส่วนนี้พัง คืน None หน้าเว็บแสดงแค่สูตรของระบบตามเดิม
+    """
+    try:
+        issue = latest_issue(session, province, ForecastIssueLR)
+        return {
+            "targets": issue["targets"] if issue and issue["issued_on"] == issued_on else None,
+            "scoreboard": scoreboard(session, ForecastIssueLR),
+        }
+    except Exception:
+        logger.warning("อ่านค่าพยากรณ์ของ Linear Regression ไม่สำเร็จ", exc_info=True)
+        return None
 
 
 @app.get("/api/dust-cases", tags=["ผลกระทบสุขภาพ"])

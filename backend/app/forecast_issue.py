@@ -17,7 +17,7 @@ from sqlmodel import Session, col, func, select
 
 from app.aqi import describe
 from app.forecast_demo import WINDOW_HOURS, forecast_demo, window_average
-from app.models import ForecastIssue, Station
+from app.models import ForecastIssue, ForecastIssueLR, Station
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +43,7 @@ def provinces_with_stations(session: Session) -> list[str]:
     return sorted(set(session.exec(select(Station.province).distinct()).all()))
 
 
-def issue_today(session: Session, today: date | None = None) -> int:
+def issue_today(session: Session, today: date | None = None, table: type = ForecastIssue) -> int:
     """ออกค่าพยากรณ์ของทุกจังหวัดสำหรับวันนี้ คืนจำนวนแถวที่บันทึกใหม่
 
     รันซ้ำในวันเดียวกันได้ ของเดิมจะไม่ถูกเขียนทับ เพราะถือว่าค่าที่ออกไปแล้ว
@@ -54,8 +54,8 @@ def issue_today(session: Session, today: date | None = None) -> int:
 
     for province in provinces_with_stations(session):
         already = session.exec(
-            select(ForecastIssue).where(
-                ForecastIssue.province == province, ForecastIssue.issued_on == today
+            select(table).where(
+                table.province == province, table.issued_on == today
             )
         ).first()
         if already:
@@ -70,18 +70,26 @@ def issue_today(session: Session, today: date | None = None) -> int:
         if previous.get("pm25") is None or latest.get("pm25") is None:
             continue
 
+        # ตาราง Linear Regression ใช้ค่าที่แบบจำลองนั้นทาย ช่วงเวลาและค่าตั้งต้นเป็นชุดเดียวกับสูตรของระบบ
+        lr = data.get("lr") or {}
+        if table is ForecastIssueLR and not lr:
+            continue
+
         for target in ("tomorrow", "day_after"):
             block = data.get(target)
             if not block or block.get("pm25") is None:
                 continue
+            value = block["pm25"] if table is ForecastIssue else (lr.get(target) or {}).get("pm25")
+            if value is None:
+                continue
             session.add(
-                ForecastIssue(
+                table(
                     province=province,
                     issued_on=today,
                     target=target,
                     window_start=datetime.fromisoformat(block["start"]),
                     window_end=datetime.fromisoformat(block["end"]),
-                    pm25=float(block["pm25"]),
+                    pm25=float(value),
                     previous_pm25=float(previous["pm25"]),
                     latest_pm25=float(latest["pm25"]),
                 )
@@ -93,13 +101,13 @@ def issue_today(session: Session, today: date | None = None) -> int:
     return saved
 
 
-def fill_actuals(session: Session, now: datetime | None = None) -> int:
+def fill_actuals(session: Session, now: datetime | None = None, table: type = ForecastIssue) -> int:
     """เติมค่าจริงให้ค่าพยากรณ์ที่ช่วงเวลาผ่านไปแล้ว คืนจำนวนแถวที่เติมได้"""
     now = now or datetime.now()
     rows = session.exec(
-        select(ForecastIssue).where(
-            col(ForecastIssue.actual_pm25).is_(None),
-            ForecastIssue.window_end <= now,
+        select(table).where(
+            col(table.actual_pm25).is_(None),
+            table.window_end <= now,
         )
     ).all()
 
@@ -120,12 +128,12 @@ def fill_actuals(session: Session, now: datetime | None = None) -> int:
     return filled
 
 
-def latest_issue(session: Session, province: str) -> dict | None:
+def latest_issue(session: Session, province: str, table: type = ForecastIssue) -> dict | None:
     """ค่าที่ออกไว้ล่าสุดของจังหวัดนี้ พร้อมผลเทียบของรอบก่อนหน้า"""
     rows = session.exec(
-        select(ForecastIssue)
-        .where(ForecastIssue.province == province)
-        .order_by(col(ForecastIssue.issued_on).desc(), col(ForecastIssue.target))
+        select(table)
+        .where(table.province == province)
+        .order_by(col(table.issued_on).desc(), col(table.target))
     ).all()
     if not rows:
         return None
@@ -199,7 +207,7 @@ def latest_issue(session: Session, province: str) -> dict | None:
 TARGET_NAME_TH = {"tomorrow": "พยากรณ์พรุ่งนี้", "day_after": "พยากรณ์มะรืนนี้"}
 
 
-def scoreboard(session: Session) -> dict:
+def scoreboard(session: Session, table: type = ForecastIssue) -> dict:
     """สรุปความแม่นจากค่าที่ระบบออกไปจริงและมีค่าจริงมาเทียบแล้ว
 
     แยกตามช่วงที่ทาย เพราะมะรืนนี้คำนวณต่อจากค่าที่พยากรณ์ไว้แล้วอีกทอด
@@ -211,16 +219,16 @@ def scoreboard(session: Session) -> dict:
         ส่วนค่าในนี้มาจากคำพยากรณ์ที่ออกไปก่อนแล้วจึงรู้คำตอบ เป็นการวัดที่ตรงกว่า
     """
     rows = session.exec(
-        select(ForecastIssue).where(col(ForecastIssue.actual_pm25).is_not(None))
+        select(table).where(col(table.actual_pm25).is_not(None))
     ).all()
-    issued = session.exec(select(func.count()).select_from(ForecastIssue)).one()
+    issued = session.exec(select(func.count()).select_from(table)).one()
     # ถึงเวลาเทียบแล้วแต่ค่าวัดในช่วงนั้นไม่ครบตามเกณฑ์ จึงเติมค่าจริงไม่ได้
     pending = session.exec(
         select(func.count())
-        .select_from(ForecastIssue)
+        .select_from(table)
         .where(
-            col(ForecastIssue.actual_pm25).is_(None),
-            ForecastIssue.window_end <= datetime.now(),
+            col(table.actual_pm25).is_(None),
+            table.window_end <= datetime.now(),
         )
     ).one()
     if not rows:
@@ -273,4 +281,22 @@ def run_daily(session: Session, now: datetime | None = None) -> tuple[int, int]:
         logger.info("ออกค่าพยากรณ์ประจำวัน %s แถว", issued)
     if filled:
         logger.info("เติมค่าจริงให้ค่าพยากรณ์เดิม %s แถว", filled)
+    run_daily_lr(session, now)
+    return issued, filled
+
+
+def run_daily_lr(session: Session, now: datetime) -> tuple[int, int]:
+    """ออกค่าและเติมค่าจริงของ Linear Regression แยกจากสูตรของระบบ
+
+    ห่อด้วย try ทั้งก้อน ถ้าส่วนนี้พัง สูตรของระบบที่ออกไปแล้วไม่ได้รับผลกระทบ
+    """
+    try:
+        issued = issue_today(session, now.date(), ForecastIssueLR) if now.hour >= ISSUE_HOUR else 0
+        filled = fill_actuals(session, now, ForecastIssueLR)
+    except Exception:
+        session.rollback()
+        logger.exception("ออกค่าพยากรณ์ของ Linear Regression ไม่สำเร็จ สูตรของระบบยังทำงานตามปกติ")
+        return 0, 0
+    if issued or filled:
+        logger.info("Linear Regression ออกค่าใหม่ %s แถว เติมค่าจริง %s แถว", issued, filled)
     return issued, filled

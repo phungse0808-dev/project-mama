@@ -20,10 +20,12 @@ from sqlmodel import Session, col, select
 
 from app.config import DATA_DIR
 from app.db import create_db_and_tables, engine
-from app.forecast_issue import ISSUE_HOUR, fill_actuals, issue_today
-from app.models import ForecastIssue
+from app.forecast_issue import ISSUE_HOUR, fill_actuals, issue_today, run_daily_lr
+from app.models import ForecastIssue, ForecastIssueLR
 
 OUT = Path(DATA_DIR) / "forecast" / "issues.csv"
+# ค่าพยากรณ์ของ Linear Regression แยกไฟล์ คอลัมน์เหมือน issues.csv ทุกตัว
+OUT_LR = Path(DATA_DIR) / "forecast" / "issues_lr.csv"
 
 # เวลาไทย เขียนตรง ๆ ไม่พึ่งนาฬิกาของเครื่องที่รัน
 #
@@ -52,22 +54,22 @@ COLUMNS = [
 ]
 
 
-def export(session: Session) -> int:
+def export(session: Session, table: type = ForecastIssue, out: Path = OUT) -> int:
     """เขียนค่าพยากรณ์ทั้งหมดในฐานข้อมูลลงไฟล์เดียว เรียงให้ผลลัพธ์นิ่ง
 
     เรียงทุกครั้งเพื่อให้ไฟล์เปลี่ยนเฉพาะเมื่อข้อมูลเปลี่ยนจริง
     ไม่ใช่เปลี่ยนเพราะลำดับแถวสลับกัน ซึ่งจะทำให้เกิด commit เปล่าทุกชั่วโมง
     """
     rows = session.exec(
-        select(ForecastIssue).order_by(
-            col(ForecastIssue.issued_on),
-            col(ForecastIssue.province),
-            col(ForecastIssue.target),
+        select(table).order_by(
+            col(table.issued_on),
+            col(table.province),
+            col(table.target),
         )
     ).all()
 
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    with OUT.open("w", encoding="utf-8", newline="") as f:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(COLUMNS)
         for row in rows:
@@ -98,9 +100,21 @@ def main() -> None:
         filled = fill_actuals(session, now)
         total = export(session)
 
+        # Linear Regression ทำหลังสูตรของระบบเขียนไฟล์เสร็จแล้ว
+        # ถ้าส่วนนี้พัง issues.csv ของสูตรของระบบก็บันทึกไว้เรียบร้อยแล้ว
+        lr_issued, lr_filled = run_daily_lr(session, now)
+        try:
+            lr_total = export(session, ForecastIssueLR, OUT_LR)
+        except Exception as error:  # ไม่ให้งานทั้งชุดล้มเพราะไฟล์ของแบบจำลองเสริม
+            lr_total = None
+            print(f"เขียนไฟล์ {OUT_LR} ไม่สำเร็จ: {error}")
+
     print(f"เวลาไทยตอนนี้ {now:%Y-%m-%d %H:%M} · เวลาออกค่าประจำวัน {ISSUE_HOUR}:00")
     print(f"ออกค่าใหม่ {issued} แถว · เติมค่าจริง {filled} แถว")
     print(f"เขียนไฟล์ {OUT} รวม {total} แถว")
+    print(f"Linear Regression ออกค่าใหม่ {lr_issued} แถว · เติมค่าจริง {lr_filled} แถว")
+    if lr_total is not None:
+        print(f"เขียนไฟล์ {OUT_LR} รวม {lr_total} แถว")
 
 
 if __name__ == "__main__":

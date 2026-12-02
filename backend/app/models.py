@@ -300,6 +300,33 @@ class ForecastIssue(SQLModel, table=True):
     checked_at: datetime | None = None
 
 
+class ForecastIssueLR(SQLModel, table=True):
+    """ค่าพยากรณ์จากแบบจำลอง Linear Regression ที่ระบบออกไว้ คอลัมน์เหมือน ForecastIssue ทุกตัว
+
+    แยกตาราง ไม่เพิ่มคอลัมน์ในตารางเดิม เพื่อไม่ให้ประวัติของสูตรของระบบและไฟล์ issues.csv
+    ต้องเปลี่ยนรูปแบบ ถ้าแบบจำลองนี้มีปัญหา ตารางเดิมก็ทำงานต่อได้ตามปกติ
+    ออกพร้อมสูตรของระบบในรอบเดียวกัน ด้วยค่าตั้งต้นและอากาศชุดเดียวกัน จึงเทียบความแม่นกันได้ตรง
+    """
+
+    __tablename__ = "forecastissuelr"
+    __table_args__ = (
+        UniqueConstraint("province", "issued_on", "target", name="uq_forecast_issue_lr"),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    province: str = Field(index=True)
+    issued_on: date = Field(index=True)
+    issued_at: datetime = Field(default_factory=_now)
+    target: str = Field(index=True)
+    window_start: datetime
+    window_end: datetime
+    pm25: float
+    previous_pm25: float
+    latest_pm25: float
+    actual_pm25: float | None = None
+    checked_at: datetime | None = None
+
+
 class CollectionLog(SQLModel, table=True):
     """บันทึกทุกครั้งที่ระบบดึงข้อมูล
 

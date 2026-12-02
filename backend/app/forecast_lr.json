@@ -1,0 +1,84 @@
+{
+  "model": "LinearRegression",
+  "library": "scikit-learn 1.7.2",
+  "trained_at": "2026-12-02T10:00",
+  "trained_from": "2026-08-31",
+  "trained_to": "2026-11-29",
+  "cases": 4646,
+  "provinces": 74,
+  "features": [
+    "previous",
+    "latest",
+    "rain",
+    "wind",
+    "humidity",
+    "heat"
+  ],
+  "intercept": 8.4824,
+  "coef": {
+    "previous": -0.0358,
+    "latest": 0.7271,
+    "rain": -0.0304,
+    "wind": -0.0898,
+    "humidity": -0.0496,
+    "heat": 0.098
+  },
+  "medians": {
+    "previous": 12.26,
+    "latest": 12.29,
+    "rain": 93.0,
+    "wind": 11.3,
+    "humidity": 81.71,
+    "heat": 32.2
+  },
+  "fitted": {
+    "mae": 2.58,
+    "bias": -0.0,
+    "level_hit_pct": 79.1
+  },
+  "validation": {
+    "train_from": "2026-08-31",
+    "train_to": "2026-10-31",
+    "test_from": "2026-11-01",
+    "test_to": "2026-11-29",
+    "train_cases": 4232,
+    "test_cases": 414,
+    "rows": [
+      {
+        "key": "persistence",
+        "name_th": "เดาว่าพรุ่งนี้เท่ากับวันนี้",
+        "mae": 2.38,
+        "bias": 0.11,
+        "level_hit_pct": 78.7
+      },
+      {
+        "key": "formula",
+        "name_th": "สูตรของระบบ",
+        "mae": 2.66,
+        "bias": -0.55,
+        "level_hit_pct": 78.5
+      },
+      {
+        "key": "linear_regression",
+        "name_th": "Linear Regression",
+        "mae": 2.29,
+        "bias": 0.29,
+        "level_hit_pct": 77.1
+      },
+      {
+        "key": "random_forest",
+        "name_th": "Random Forest",
+        "mae": 2.52,
+        "bias": 0.74,
+        "level_hit_pct": 74.2
+      },
+      {
+        "key": "gradient_boosting",
+        "name_th": "Gradient Boosting",
+        "mae": 2.66,
+        "bias": 0.88,
+        "level_hit_pct": 74.6
+      }
+    ]
+  }
+}
