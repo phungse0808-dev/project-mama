@@ -80,7 +80,6 @@ station_code,name_th,name_en,area_th,area_en,province,station_type,latitude,long
 76t,ศูนย์การศึกษานอกโรงเรียน,"Non-Formal Education Centre, Mea Sot","ต.แม่ปะ อ.แม่สอด, ตาก","MaePa, MaeSot, Tak",ตาก,GROUND,16.734413,98.566961
 77t,ศาลาประชาคมบ้านบุยายใบ,Bu Yai Bai Hall Station,"ต.ท่าตูม อ.ศรีมหาโพธิ, ปราจีนบุรี","Tha Tum, SiMahaPhot, Prachin Buri",ปราจีนบุรี,GROUND,13.917563,101.590529
 78t,ศูนย์พัฒนาเด็กเล็กเทศบาลเมืองเบตง,"child development centers, Betong","ต.เบตง อ.เบตง, ยะลา","Betong, Yala",ยะลา,GROUND,5.763873,101.067903
-79t,สถานีอุตุนิยมวิทยา จ.กาญจนบุรี,Kanchanaburi Meteorological Station,"ต.บ้านเหนือ อ.เมือง, กาญจนบุรี","Ban Nuea, Mueang, Kanchanaburi",กาญจนบุรี,GROUND,14.022376,99.536195
 80t,ศาลากลาง จ.สตูล,"City Hall, Satun","ต.พิมาน อ.เมือง, สตูล","Phiman, Mueang, Satun",สตูล,GROUND,6.624747,100.066159
 82t,สวนสาธารณะหนองถิ่น,"Nong Thin Public Park, Nong Khai"," ต.มีชัย อ.เมือง, หนองคาย","Meechai, Meuang, Nong Khai",หนองคาย,GROUND,17.87748,102.728925
 83t,ศูนย์แสดงและจำหน่ายสินค้า OTOP จังหวัดอุบลราชธานี,"OTOP Center, Ubon Ratchathani","ต.ในเมือง อ.เมือง, อุบลราชธานี","Mueang, Ubon Ratchathani",อุบลราชธานี,GROUND,15.245413,104.846219
@@ -178,6 +177,7 @@ o59,การไฟฟ้าส่วนภูมิภาค สาขา อ�
 o61,สนามกีฬาเทศบาลแหลมฉบัง,Laem Chabang Municipal Stadium,"ต.ทุ่งสุขลา อ.ศรีราชา, ชลบุรี","Thung Sukhla, Si Racha, Chon buri",ชลบุรี,GROUND,13.11923333,100.91855
 o63,ค่ายสุรสิงหนาท,Khai Surasinghanat,"ต.ตะพง อ.เมือง, ระยอง","Taphong, Mueang, Rayong",ระยอง,MOBILE,12.648576,101.32245
 o64,ท่าอากาศยานปาย,Pai Airport,"ต.เวียงใต้ อ.ปาย, แม่ฮ่องสอน","Wiang Tai, Pai, Mae Hong Son",แม่ฮ่องสอน,MOBILE,19.369637,98.43596
+o67,สถานีอุตุนิยมวิทยา จ.กาญจนบุรี,Kanchanaburi Meteorological Station,"ต.บ้านเหนือ อ.เมือง, กาญจนบุรี","Ban Nuea, Mueang, Kanchanaburi",กาญจนบุรี,GROUND,14.022376,99.536195
 o68,ศูนย์ป้องกันและบรรเทาสาธารณภัยเทศบาลตำบลเวียง,Wiang Subdistrict Disaster Prevention and Mitigation Center,"ต.เวียง อ.เชียงของ, เชียงราย","Wiang Subdistrict, Chiang Khong District, Chiang Rai",เชียงราย,MOBILE,20.2575,100.4025
 o69,อ่างเก็บน้ำประปา,Water reservoir,"ต.นครปฐม อ.เมือง, นครปฐม","Mueang, Nakhon Pathom",นครปฐม,GROUND,13.832076,100.057961
 o75,โรงพยาบาลเทพรัตนเวชชานุกูล เฉลิมพระเกียรติ 60 พรรษา (โรงพยาบาลแม่แจ่ม),"Thepparat Wetchanukul Hospital, 60 th Anniversary Celebration (Mae Chaem Hospital)","ต.ช่างเคิ่ง อ.แม่แจ่ม, เชียงใหม่","Chang Khoeng, Mae Chaem District, Chiang Mai",เชียงใหม่,MOBILE,18.498031077863562,98.37993945955468
