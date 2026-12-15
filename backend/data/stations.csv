@@ -56,7 +56,6 @@ station_code,name_th,name_en,area_th,area_en,province,station_type,latitude,long
 43t,ศูนย์บริการสาธารณสุขเทศบาลภูเก็ต,Municipal Health Center,"ต.ตลาดใหญ่ อ.เมือง, ภูเก็ต","Talat Yai, Mueang, Phuket",ภูเก็ต,GROUND,7.884488,98.391283
 44t,เทศบาลนครหาดใหญ่,Hat Yai Municipality,"ต.หาดใหญ่ อ.หาดใหญ่, สงขลา","Hat Yai, Songkhla",สงขลา,GROUND,7.020434,100.484088
 46t,ส่วนอุทกวิทยา สำนักงานทรัพยากรน้ำภาคที่4 ขอนแก่น,Hydrogeological Group Water Resources Regional Office4 khonkaen,"ต.ในเมือง อ.เมือง, ขอนแก่น","Nai Mueang, Mueang, Khon Kaen",ขอนแก่น,GROUND,16.44538333,102.83525
-47t,สถานีสูบน้ำประตูพลแสน,Municipal Waste Water Pumping Station,"ต.ในเมือง อ.เมือง, นครราชสีมา","Nai Mueang, Mueang, Nakhon Ratchasima",นครราชสีมา,GROUND,14.979537,102.098335
 50t,โรงพยาบาลจุฬาลงกรณ์,Chulalongkorn Hospital,"ริมถนนพระราม 4 เขตปทุมวัน, กรุงเทพฯ","Rama IV Rd. Khet Pathum Wan, Bangkok",กรุงเทพฯ,GROUND,13.729852,100.536501
 52t,การไฟฟ้าย่อยธนบุรี,Thonburi Power Sub-Station,"ริมถนนอินทรพิทักษ์ เขตธนบุรี, กรุงเทพฯ","Intarapitak Rd. Khet Thon Buri, Bangkok",กรุงเทพฯ,GROUND,13.727622,100.486568
 53t,สถานีตำรวจนครบาลโชคชัย,Chokchai Police Station,"ริมถนนลาดพร้าว เขตวังทองหลาง, กรุงเทพฯ","Lat Phrao Rd. Khet Wang Thonglang, Bangkok",กรุงเทพฯ,GROUND,13.7954248,100.5930298
