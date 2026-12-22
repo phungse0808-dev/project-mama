@@ -44,7 +44,6 @@ station_code,name_th,name_en,area_th,area_en,province,station_type,latitude,long
 30t,สนามกีฬากลางจังหวัดระยอง,Rayong Provincial Stadium,"สนามกีฬากลางจังหวัดระยอง ต.เนินพระ อ.เมือง, ระยอง"," Noen Phra, Muang Rayong, Rayong",ระยอง,GROUND,12.678917,101.234664
 31t,ศูนย์วิจัยพืชไร่ระยอง,"Field Crop Research Center, Rayong","ต.ห้วยโป่ง อ.เมือง, ระยอง","Huai Pong, Meuang, Rayong",ระยอง,GROUND,12.73518333,101.13565
 33t,โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านเขาหิน,Health Promotion Hospital Bankhaohin,"ต.บ่อวิน อ.ศรีราชา, ชลบุรี","Bo Win, Si Racha, Chon buri",ชลบุรี,GROUND,13.054551,101.098128
-34t,สำนักงานสิ่งแวดล้อมภาคที่ 13,"Environment Agency Section 13, Chonburi","ต.บ้านสวน อ.เมือง, ชลบุรี","Ban Suan, Mueang, Chon Buri",ชลบุรี,GROUND,13.35461667,100.9792167
 35t,ศูนย์ราชการจังหวัดเชียงใหม่,"City Hall, Chiangmai","ต.ช้างเผือก อ.เมือง, เชียงใหม่","Chang Phueak, Meuang, Chiang Mai",เชียงใหม่,GROUND,18.840732,98.96978
 36t,โรงเรียนยุพราชวิทยาลัย,Yupparaj Wittayalai School,"ต.ศรีภูมิ อ.เมือง, เชียงใหม่","Si Phum, Meuang, Chiang Mai",เชียงใหม่,GROUND,18.7909333,98.99
 37t,สถานีอุตุนิยมวิทยาลำปาง,"Meteorological stations, Lampang","ต.พระบาท อ.เมือง, ลำปาง","Phra Bat, Meuang, Lampang",ลำปาง,GROUND,18.2783333,99.5064666
